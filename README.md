@@ -58,6 +58,25 @@ import { Segmented, Stepper, Slider, LiquidSliderDefs, GlassButton, Chip } from 
 <Chip active={on} onClick={toggle}>Label</Chip>
 ```
 
+### `<GlassTabBar>` — iOS-style floating tab bar
+
+Tap to switch, or hold and drag the glass lens to another tab. Held, the bar grows and the lens magnifies what is
+under it; sizes and timing are measured from UIKit's own bar. No framer-motion needed.
+
+```jsx
+import { GlassTabBar } from 'liquid-glass-kit';
+
+const items = [{ id: 'home', label: 'Home', icon: <HomeIcon /> }, /* href: '/x' → <a> */];
+
+<GlassTabBar items={items} value={tab} onChange={setTab} aria-label="Main"
+  style={{ position: 'fixed', left: 16, right: 16, bottom: 'calc(12px + env(safe-area-inset-bottom))', marginInline: 'auto' }} />
+<GlassTabBar vertical … />   {/* stands on end: icons only, names while held (iPhone Duo, landscape) */}
+```
+
+Give the icons 22px. You position it; tokens: `--lg-tint`, `--lg-label`, `--lg-bg`, plus `--lg-tabbar-bg` / `--lg-lens-rest`
+to override the glass and the resting pill. Own markup? Use `attachGlassLens(host, options)` alone. Avoid
+`view-transition-name` on a wrapper: WebKit then stops blurring the page behind the bar.
+
 ### `<LiquidGlass>` props
 
 | prop | default | meaning |
@@ -194,6 +213,25 @@ import { Segmented, Stepper, Slider, LiquidSliderDefs, GlassButton, Chip } from 
 <GlassButton onClick={fn}>{icon}</GlassButton>
 <Chip active={on} onClick={toggle}>標籤</Chip>
 ```
+
+### `<GlassTabBar>`——iOS 風格的懸浮分頁列
+
+點一下切換，或按住拖動玻璃到別格。按住時整條放大、玻璃放大底下的圖示；尺寸和時間都是量 UIKit 原生分頁列得來的。
+不需要 framer-motion。
+
+```jsx
+import { GlassTabBar } from 'liquid-glass-kit';
+
+const items = [{ id: 'home', label: '首頁', icon: <HomeIcon /> }, /* href: '/x' → <a> */];
+
+<GlassTabBar items={items} value={tab} onChange={setTab} aria-label="主要導覽"
+  style={{ position: 'fixed', left: 16, right: 16, bottom: 'calc(12px + env(safe-area-inset-bottom))', marginInline: 'auto' }} />
+<GlassTabBar vertical … />   {/* 直立：平常只有圖示，按住才出現名稱（iPhone Duo、橫拿） */}
+```
+
+圖示用 22px。位置由 app 決定；顏色吃 `--lg-tint`、`--lg-label`、`--lg-bg`，另可用 `--lg-tabbar-bg`／`--lg-lens-rest`
+覆寫玻璃底色和平常的選中底色。想用自己的 HTML，就單獨用 `attachGlassLens(host, options)`。外層不要掛
+`view-transition-name`，否則 WebKit 不會模糊列後面的頁面。
 
 ### `<LiquidGlass>` props
 

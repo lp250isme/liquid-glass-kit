@@ -526,3 +526,213 @@
 .lq-glow-fill {
   box-shadow: inset 0 0 3px 4px var(--lg-tint);
 }
+
+/* ---------- GlassTabBar — a floating tab bar like iOS 26's ----------
+   Where it stands is the app's business (position: fixed, safe areas…). Numbers are UIKit's own, measured on an
+   iPhone 18 Pro (flat) and an iPhone Duo (vertical). */
+.lg-tabbar,
+.lg-tabbar__item {
+  box-sizing: border-box;
+}
+.lg-tabbar {
+  --lg-grow: 0.2s cubic-bezier(0.3, 1.3, 0.5, 1);
+  --lg-lens-clear: color-mix(in srgb, var(--lg-label) 4%, color-mix(in srgb, var(--lg-bg) 34%, transparent));
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  max-width: 360px;
+  padding: 4px;
+  border-radius: 999px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  color: var(--lg-label);
+  background: var(--lg-tabbar-bg, color-mix(in srgb, var(--lg-bg) 60%, transparent));
+  -webkit-backdrop-filter: blur(6px) saturate(1.6);
+  backdrop-filter: blur(6px) saturate(1.6);
+  box-shadow:
+    inset 0 0 0 0.5px var(--lg-edge),
+    inset 0.5px 0.5px 0 rgb(255 255 255 / 0.2),
+    0 8px 30px rgb(0 0 0 / 0.18);
+  transition:
+    transform var(--lg-grow),
+    width var(--lg-grow),
+    margin var(--lg-grow),
+    padding var(--lg-grow);
+}
+.lg-tabbar__item {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 5px 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: 600 11px/1.3 system-ui, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-drag: none;
+  transition: height var(--lg-grow), color 0.15s ease;
+}
+.lg-tabbar__item:focus-visible {
+  outline: 2px solid var(--lg-tint);
+  outline-offset: -2px;
+}
+.lg-tabbar__item[aria-current="page"],
+.lg-tabbar__item[data-glass-hover] {
+  color: var(--lg-tint);
+}
+.lg-tabbar__icon,
+.lg-tabbar__label {
+  display: block;
+  transition: transform var(--lg-grow), opacity 0.15s ease, filter 0.15s ease;
+}
+.lg-tabbar__label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lg-tabbar img {
+  pointer-events: none; /* iOS would lift a held picture to drag it */
+}
+
+.lg-lens {
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, width;
+}
+.lg-lens::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--lg-lens-rest, color-mix(in srgb, var(--lg-label) 8%, transparent));
+  transition:
+    inset var(--lg-grow),
+    border-radius var(--lg-grow),
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+/* Held: the bar grows, the lens turns to clear glass larger than the bar and enlarges what is under it. */
+.lg-tabbar[data-glass-held] {
+  transform: scale(1.04);
+}
+.lg-tabbar[data-glass-held] .lg-tabbar__item[aria-current="page"]:not([data-glass-hover]) {
+  color: inherit;
+}
+.lg-tabbar[data-glass-held] .lg-tabbar__item[data-glass-hover] {
+  z-index: 4;
+}
+.lg-tabbar[data-glass-held] [data-glass-hover] > .lg-tabbar__icon {
+  transform: translateY(-1px) scale(1.2);
+}
+.lg-tabbar[data-glass-held] [data-glass-hover] > .lg-tabbar__label {
+  transform: translateY(1px) scale(1.12);
+}
+.lg-tabbar[data-glass-held] .lg-lens {
+  z-index: 3;
+}
+.lg-tabbar[data-glass-held] .lg-lens::before {
+  inset: -4px -8px;
+  background: var(--lg-lens-clear);
+  -webkit-backdrop-filter: blur(4px) saturate(1.6);
+  backdrop-filter: blur(4px) saturate(1.6);
+  box-shadow:
+    inset 0 0 0 0.5px var(--lg-edge),
+    inset 0 1px 1.5px rgb(255 255 255 / 0.35),
+    inset 0 -1px 1.5px rgb(255 255 255 / 0.18),
+    0 6px 18px rgb(0 0 0 / 0.2);
+}
+
+/* Vertical: icons only; held it grows 24 wide and 40 tall and every icon gets its name. Negative margins keep the
+   neighbours still and its middle in place. */
+.lg-tabbar--vertical {
+  --lg-item: 50px;
+  flex-direction: column;
+  gap: 2px;
+  width: 52px;
+  touch-action: none;
+}
+.lg-tabbar--vertical .lg-tabbar__item {
+  flex: none;
+  width: 100%;
+  min-height: 0;
+  height: var(--lg-item);
+  padding: 0;
+}
+.lg-tabbar--vertical .lg-tabbar__label {
+  position: absolute;
+  inset: auto 2px 7px;
+  text-align: center;
+  font-size: 10px;
+  opacity: 0;
+  filter: blur(3px);
+}
+.lg-tabbar--vertical .lg-lens {
+  inset: 0 4px auto;
+}
+.lg-tabbar--vertical .lg-lens::before {
+  inset: -2px 0;
+  border-radius: 26px;
+}
+.lg-tabbar--vertical[data-glass-held] {
+  transform: none;
+  width: 76px;
+  margin: calc(var(--lg-items) * -6px) -12px -10px;
+  padding-block: 9px;
+  border-radius: 38px;
+}
+.lg-tabbar--vertical[data-glass-held] .lg-tabbar__item {
+  height: calc(var(--lg-item) + 6px);
+}
+.lg-tabbar--vertical[data-glass-held] .lg-tabbar__icon {
+  transform: translateY(-8px) scale(1.05);
+}
+.lg-tabbar--vertical[data-glass-held] .lg-tabbar__label {
+  opacity: 1;
+  filter: none;
+}
+.lg-tabbar--vertical[data-glass-held] [data-glass-hover] > .lg-tabbar__icon {
+  transform: translateY(-8px) scale(1.2);
+}
+.lg-tabbar--vertical[data-glass-held] [data-glass-hover] > .lg-tabbar__label {
+  transform: scale(1.15);
+}
+.lg-tabbar--vertical[data-glass-held] .lg-lens::before {
+  inset: -10px -4px;
+  border-radius: 36px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lg-tabbar,
+  .lg-tabbar *,
+  .lg-lens::before {
+    transition: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .lg-tabbar,
+  .lg-tabbar[data-glass-held] .lg-lens::before {
+    background: var(--lg-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

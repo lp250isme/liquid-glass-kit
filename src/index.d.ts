@@ -41,3 +41,29 @@ export interface LiquidToggleProps
 
 /** Liquid glass switch (jh3y bNVWoBW port, iOS proportions). */
 export function LiquidToggle(props: LiquidToggleProps): React.JSX.Element;
+
+export interface GlassTabBarItem {
+  id: string;
+  label: string;
+  icon: React.ReactNode;
+  /** Makes the item a link. */
+  href?: string;
+}
+
+export interface GlassTabBarProps extends Omit<React.HTMLAttributes<HTMLElement>, 'onChange'> {
+  items: GlassTabBarItem[];
+  /** The current item's id. */
+  value?: string;
+  onChange?: (id: string, event: React.MouseEvent) => void;
+  /** Stands on end: icons only, names while held (iPhone Duo, landscape). Default: false. */
+  vertical?: boolean;
+}
+
+/** Floating tab bar like iOS 26's: tap, or hold and drag the glass lens. The app positions it. */
+export function GlassTabBar(props: GlassTabBarProps): React.JSX.Element;
+
+/** The lens alone, for your own markup. Give the host position: relative; null without a host. */
+export function attachGlassLens(
+  host: HTMLElement | null,
+  options?: { itemSelector?: string; activeSelector?: string; swellW?: number; swellH?: number; grows?: boolean }
+): { sync(instant?: boolean): void; destroy(): void } | null;
