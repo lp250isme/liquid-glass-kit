@@ -26,6 +26,7 @@ export default function GlassTabBar({ items, value, onChange, vertical = false, 
             style={{ '--lg-items': items.length, ...style }}
             {...rest}
         >
+            <div className="lg-tabbar__items" data-glass-items="">
             {items.map(({ id, label, icon, href }) => {
                 const Item = href ? 'a' : 'button';
                 return (
@@ -41,6 +42,7 @@ export default function GlassTabBar({ items, value, onChange, vertical = false, 
                     </Item>
                 );
             })}
+            </div>
         </nav>
     );
 }

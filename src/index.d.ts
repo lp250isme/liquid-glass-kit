@@ -62,7 +62,10 @@ export interface GlassTabBarProps extends Omit<React.HTMLAttributes<HTMLElement>
 /** Floating tab bar like iOS 26's: tap, or hold and drag the glass lens. The app positions it. */
 export function GlassTabBar(props: GlassTabBarProps): React.JSX.Element;
 
-/** The lens alone, for your own markup. Give the host position: relative; null without a host. */
+/**
+ * The lens alone, for your own markup. Give the host position: relative; null without a host. Put the items in one child
+ * with data-glass-items and the lens shows them lit and magnified.
+ */
 export function attachGlassLens(
   host: HTMLElement | null,
   options?: { itemSelector?: string; activeSelector?: string; swellW?: number; swellH?: number; grows?: boolean }

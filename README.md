@@ -74,7 +74,8 @@ const items = [{ id: 'home', label: 'Home', icon: <HomeIcon /> }, /* href: '/x' 
 ```
 
 Give the icons 22px. You position it; tokens: `--lg-tint`, `--lg-label`, `--lg-bg`, plus `--lg-tabbar-bg` / `--lg-lens-rest`
-to override the glass and the resting pill. Own markup? Use `attachGlassLens(host, options)` alone. Avoid
+to override the glass and the resting pill. Own markup? Use `attachGlassLens(host, options)`
+alone, with the items in one child marked `data-glass-items`. Dark glass follows `data-theme="dark"`. Avoid
 `view-transition-name` on a wrapper: WebKit then stops blurring the page behind the bar.
 
 ### `<LiquidGlass>` props
@@ -230,7 +231,8 @@ const items = [{ id: 'home', label: '首頁', icon: <HomeIcon /> }, /* href: '/x
 ```
 
 圖示用 22px。位置由 app 決定；顏色吃 `--lg-tint`、`--lg-label`、`--lg-bg`，另可用 `--lg-tabbar-bg`／`--lg-lens-rest`
-覆寫玻璃底色和平常的選中底色。想用自己的 HTML，就單獨用 `attachGlassLens(host, options)`。外層不要掛
+覆寫玻璃底色和平常的選中底色。想用自己的 HTML，就單獨用 `attachGlassLens(host, options)`，
+並把項目放進一個帶 `data-glass-items` 的子元素。深色玻璃跟著 `data-theme="dark"`。外層不要掛
 `view-transition-name`，否則 WebKit 不會模糊列後面的頁面。
 
 ### `<LiquidGlass>` props

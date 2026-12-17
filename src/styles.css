@@ -535,12 +535,18 @@
   box-sizing: border-box;
 }
 .lg-tabbar {
-  --lg-grow: 0.2s cubic-bezier(0.3, 1.3, 0.5, 1);
-  --lg-lens-clear: color-mix(in srgb, var(--lg-label) 4%, color-mix(in srgb, var(--lg-bg) 34%, transparent));
+  --lg-k: 0; /* 0 at rest, 1 held: lens.js runs it on a spring */
+  --lg-bar: color-mix(in srgb, var(--lg-bg) 62%, transparent);
+  --lg-pill: rgb(0 0 0 / 0.07);
+  --lg-rim: rgb(0 0 0 / 0.16);
+  --lg-rim-lit: rgb(255 255 255 / 0.7);
+  --lg-lit: var(--lg-tint);
+  --lg-dim: 1;
   position: relative;
   isolation: isolate;
   display: flex;
   gap: 4px;
+  scale: calc(1 + 0.04 * var(--lg-k));
   width: 100%;
   max-width: 360px;
   padding: 4px;
@@ -550,18 +556,38 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   color: var(--lg-label);
-  background: var(--lg-tabbar-bg, color-mix(in srgb, var(--lg-bg) 60%, transparent));
-  -webkit-backdrop-filter: blur(6px) saturate(1.6);
-  backdrop-filter: blur(6px) saturate(1.6);
+  background: var(--lg-tabbar-bg, var(--lg-bar));
+  -webkit-backdrop-filter: blur(5px) saturate(1.7) brightness(var(--lg-dim));
+  backdrop-filter: blur(5px) saturate(1.7) brightness(var(--lg-dim));
   box-shadow:
-    inset 0 0 0 0.5px var(--lg-edge),
-    inset 0.5px 0.5px 0 rgb(255 255 255 / 0.2),
-    0 8px 30px rgb(0 0 0 / 0.18);
-  transition:
-    transform var(--lg-grow),
-    width var(--lg-grow),
-    margin var(--lg-grow),
-    padding var(--lg-grow);
+    inset 0 0 0 0.5px var(--lg-rim),
+    inset 0 0.5px 0.5px var(--lg-rim-lit),
+    0 8px 30px rgb(0 0 0 / 0.14);
+}
+[data-theme="dark"] .lg-tabbar {
+  --lg-bar: rgb(255 255 255 / 0.14);
+  --lg-pill: rgb(0 0 0 / 0.5);
+  --lg-rim: rgb(255 255 255 / 0.13);
+  --lg-rim-lit: rgb(255 255 255 / 0.2);
+  --lg-dim: 0.68;
+}
+/* A dull accent has to stand out on glass over a picture. */
+@supports (color: oklch(from red l c h)) {
+  .lg-tabbar {
+    --lg-lit: oklch(from var(--lg-tint) min(l, 0.5) calc(c * 1.2) h);
+  }
+  [data-theme="dark"] .lg-tabbar {
+    --lg-lit: oklch(from var(--lg-tint) max(l, 0.8) calc(c * 1.3) h);
+  }
+}
+/* Its own layer: painted into the bar's, WebKit breaks thin icons under the hole's clip. */
+.lg-tabbar__items {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: inherit;
+  flex-direction: inherit;
+  will-change: transform;
 }
 .lg-tabbar__item {
   position: relative;
@@ -585,20 +611,21 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   -webkit-user-drag: none;
-  transition: height var(--lg-grow), color 0.15s ease;
 }
 .lg-tabbar__item:focus-visible {
   outline: 2px solid var(--lg-tint);
   outline-offset: -2px;
 }
 .lg-tabbar__item[aria-current="page"],
-.lg-tabbar__item[data-glass-hover] {
-  color: var(--lg-tint);
+.lg-tabbar[data-glass-ready] .lg-lens .lg-tabbar__item {
+  color: var(--lg-lit);
+}
+.lg-tabbar[data-glass-ready] .lg-tabbar__item {
+  color: inherit;
 }
 .lg-tabbar__icon,
 .lg-tabbar__label {
   display: block;
-  transition: transform var(--lg-grow), opacity 0.15s ease, filter 0.15s ease;
 }
 .lg-tabbar__label {
   max-width: 100%;
@@ -609,58 +636,47 @@
   pointer-events: none; /* iOS would lift a held picture to drag it */
 }
 
+/* The lens is a window (lens.js): in it a copy of the items, lit and magnified; the bar's own are plain and leave a hole
+   there. --lg-s goes from 0, the resting pill, to 1, clear glass larger than the bar. */
 .lg-lens {
   position: absolute;
   left: 0;
   top: 4px;
   bottom: 4px;
-  z-index: 1;
-  pointer-events: none;
+  z-index: 3;
+  display: block;
+  flex-direction: inherit;
+  gap: inherit;
+  overflow: hidden;
+  touch-action: inherit;
+  cursor: pointer;
   opacity: 0;
-  will-change: transform, width;
+  will-change: transform;
+  box-shadow: 0 5px 16px rgb(0 0 0 / calc(0.2 * var(--lg-s, 0)));
 }
-.lg-lens::before {
+.lg-lens::before,
+.lg-lens::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: 999px;
-  background: var(--lg-lens-rest, color-mix(in srgb, var(--lg-label) 8%, transparent));
-  transition:
-    inset var(--lg-grow),
-    border-radius var(--lg-grow),
-    background-color 0.15s ease,
-    box-shadow 0.15s ease;
+  border-radius: inherit;
 }
-
-/* Held: the bar grows, the lens turns to clear glass larger than the bar and enlarges what is under it. */
-.lg-tabbar[data-glass-held] {
-  transform: scale(1.04);
+.lg-lens::before {
+  background: var(--lg-lens-rest, var(--lg-pill, color-mix(in srgb, var(--lg-label) 8%, transparent)));
+  opacity: calc(1 - var(--lg-s, 0));
 }
-.lg-tabbar[data-glass-held] .lg-tabbar__item[aria-current="page"]:not([data-glass-hover]) {
-  color: inherit;
-}
-.lg-tabbar[data-glass-held] .lg-tabbar__item[data-glass-hover] {
-  z-index: 4;
-}
-.lg-tabbar[data-glass-held] [data-glass-hover] > .lg-tabbar__icon {
-  transform: translateY(-1px) scale(1.2);
-}
-.lg-tabbar[data-glass-held] [data-glass-hover] > .lg-tabbar__label {
-  transform: translateY(1px) scale(1.12);
-}
-.lg-tabbar[data-glass-held] .lg-lens {
-  z-index: 3;
-}
-.lg-tabbar[data-glass-held] .lg-lens::before {
-  inset: -4px -8px;
-  background: var(--lg-lens-clear);
-  -webkit-backdrop-filter: blur(4px) saturate(1.6);
-  backdrop-filter: blur(4px) saturate(1.6);
+.lg-lens::after {
+  pointer-events: none;
+  opacity: var(--lg-s, 0);
   box-shadow:
-    inset 0 0 0 0.5px var(--lg-edge),
-    inset 0 1px 1.5px rgb(255 255 255 / 0.35),
-    inset 0 -1px 1.5px rgb(255 255 255 / 0.18),
-    0 6px 18px rgb(0 0 0 / 0.2);
+    inset 0 0 0 0.5px var(--lg-rim),
+    inset 0 1px 1.5px var(--lg-rim-lit),
+    inset 0 -1px 1.5px var(--lg-rim-lit),
+    inset 0 0 10px color-mix(in srgb, var(--lg-rim) 50%, transparent);
+}
+.lg-tabbar:has(> .lg-tabbar__items [aria-current="page"]:focus-visible) .lg-lens {
+  outline: 2px solid var(--lg-tint); /* the item's own ring is in the hole */
+  outline-offset: -2px;
 }
 
 /* Vertical: icons only; held it grows 24 wide and 40 tall and every icon gets its name. Negative margins keep the
@@ -669,14 +685,18 @@
   --lg-item: 50px;
   flex-direction: column;
   gap: 2px;
-  width: 52px;
+  scale: none;
+  width: calc(52px + 24px * var(--lg-k));
+  margin: calc(var(--lg-items) * -6px * var(--lg-k)) calc(-12px * var(--lg-k)) calc(-10px * var(--lg-k));
+  padding-block: calc(4px + 5px * var(--lg-k));
+  border-radius: 38px;
   touch-action: none;
 }
 .lg-tabbar--vertical .lg-tabbar__item {
   flex: none;
   width: 100%;
   min-height: 0;
-  height: var(--lg-item);
+  height: calc(var(--lg-item) + 6px * var(--lg-k));
   padding: 0;
 }
 .lg-tabbar--vertical .lg-tabbar__label {
@@ -684,53 +704,14 @@
   inset: auto 2px 7px;
   text-align: center;
   font-size: 10px;
-  opacity: 0;
-  filter: blur(3px);
+  opacity: var(--lg-k);
+  filter: blur(calc(3px * (1 - var(--lg-k))));
 }
-.lg-tabbar--vertical .lg-lens {
-  inset: 0 4px auto;
-}
-.lg-tabbar--vertical .lg-lens::before {
-  inset: -2px 0;
-  border-radius: 26px;
-}
-.lg-tabbar--vertical[data-glass-held] {
-  transform: none;
-  width: 76px;
-  margin: calc(var(--lg-items) * -6px) -12px -10px;
-  padding-block: 9px;
-  border-radius: 38px;
-}
-.lg-tabbar--vertical[data-glass-held] .lg-tabbar__item {
-  height: calc(var(--lg-item) + 6px);
-}
-.lg-tabbar--vertical[data-glass-held] .lg-tabbar__icon {
-  transform: translateY(-8px) scale(1.05);
-}
-.lg-tabbar--vertical[data-glass-held] .lg-tabbar__label {
-  opacity: 1;
-  filter: none;
-}
-.lg-tabbar--vertical[data-glass-held] [data-glass-hover] > .lg-tabbar__icon {
-  transform: translateY(-8px) scale(1.2);
-}
-.lg-tabbar--vertical[data-glass-held] [data-glass-hover] > .lg-tabbar__label {
-  transform: scale(1.15);
-}
-.lg-tabbar--vertical[data-glass-held] .lg-lens::before {
-  inset: -10px -4px;
-  border-radius: 36px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .lg-tabbar,
-  .lg-tabbar *,
-  .lg-lens::before {
-    transition: none;
-  }
+.lg-tabbar--vertical .lg-tabbar__icon {
+  transform: translateY(calc(-8px * var(--lg-k))) scale(calc(1 + 0.05 * var(--lg-k)));
 }
 @media (prefers-reduced-transparency: reduce) {
-  .lg-tabbar,
-  .lg-tabbar[data-glass-held] .lg-lens::before {
+  .lg-tabbar {
     background: var(--lg-bg);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
